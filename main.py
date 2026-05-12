@@ -9,7 +9,7 @@ load_dotenv(dotenv_path=os.path.join(os.path.dirname(__file__), '..', '.env'))
 
 from agent import run_agent
 
-app = FastAPI(title="TailorTalk Drive Agent")
+app = FastAPI(title="VaultIQ Agent")
 
 app.add_middleware(
     CORSMiddleware,
@@ -27,7 +27,7 @@ class ChatResponse(BaseModel):
 
 @app.get("/")
 def root():
-    return {"status": "TailorTalk backend is running!"}
+    return {"status": "VaultIQ backend is running!"}
 
 @app.post("/chat", response_model=ChatResponse)
 async def chat(request: ChatRequest):
