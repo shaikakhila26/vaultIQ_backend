@@ -5,6 +5,8 @@ from langchain_core.tools import tool
 from langchain_core.messages import HumanMessage, AIMessage, ToolMessage
 from langgraph.prebuilt import create_react_agent
 from drive_tool import search_drive_files, search_files_in_folder
+import re
+from datetime import datetime
 
 @tool
 def drive_search(query: str) -> str:
@@ -103,6 +105,35 @@ def safe_agent_call(messages):
 def run_agent(user_input: str, chat_history: list) -> str:
     
     query_lower = user_input.lower()
+    date_match = re.search(r'(\d{1,2})/(\d{1,2})/(\d{4})', user_input)
+
+    if date_match:
+        month, day, year = date_match.groups()
+
+        try:
+            formatted_date = datetime(
+                int(year),
+                int(month),
+                int(day)
+            ).strftime("%Y-%m-%dT00:00:00")
+
+            next_day = datetime(
+                int(year),
+                int(month),
+                int(day)
+            ).replace(hour=23, minute=59, second=59).strftime("%Y-%m-%dT23:59:59")
+
+            query = (
+                f"modifiedTime >= '{formatted_date}' "
+                f"and modifiedTime <= '{next_day}'"
+            )
+
+            print(f"[FAST PATH] Date search query: {query}")
+
+            return search_drive_files(query)
+
+        except Exception as e:
+            print("Date parsing error:", e)
     known_folders = [
         "pics",
         "invoices",
