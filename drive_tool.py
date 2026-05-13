@@ -1,16 +1,28 @@
 from googleapiclient.discovery import build
 from google.oauth2 import service_account
 import os
+import json
 from functools import lru_cache
 
 SCOPES = ['https://www.googleapis.com/auth/drive.readonly']
 SERVICE_ACCOUNT_FILE = os.path.join(os.path.dirname(__file__), 'service_account.json')
 
 def get_drive_service():
-    creds = service_account.Credentials.from_service_account_file(
-        SERVICE_ACCOUNT_FILE, scopes=SCOPES)
-    return build('drive', 'v3', credentials=creds,cache_discovery=False)
+    service_account_info = json.loads(
+        os.getenv("GOOGLE_SERVICE_ACCOUNT_JSON")
+    )
 
+    creds = service_account.Credentials.from_service_account_info(
+        service_account_info,
+        scopes=SCOPES
+    )
+
+    return build(
+        "drive",
+        "v3",
+        credentials=creds,
+        cache_discovery=False
+    )
 
 def get_all_folder_ids(service, root_folder_id):
     """Recursively get all subfolder IDs and names under the root folder."""
